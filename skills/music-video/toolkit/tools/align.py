@@ -11,7 +11,7 @@ Writes media/audio/words.json and prints one row per line; rows marked '?' need 
 import sys
 if len(sys.argv) < 2 or sys.argv[1] in ('-h', '--help'): sys.exit(__doc__)
 import difflib, json, pathlib, re, sys, unicodedata
-import numpy as np, torch, torchaudio
+import numpy as np, soundfile as sf, torch, torchaudio
 
 P = pathlib.Path(sys.argv[1]).resolve()
 VOC = P / 'media/audio/stems_raw/htdemucs/song/vocals.wav'
@@ -53,7 +53,7 @@ for L in lines:
     hs = [hit[(L['li'], i)] for i in range(len(L['words'])) if (L['li'], i) in hit]
     L['matched'] = len(hs); L['anchor'] = [hs[0]['start'], hs[-1]['end']] if hs else None
 
-info = torchaudio.info(str(VOC)); dur = info.num_frames / info.sample_rate
+info = sf.info(str(VOC)); dur = info.frames / info.samplerate
 # align_overrides.json: {"<li>": [t0, t1]} gives a line its own window (read off the vocal stem's level),
 # for places where Whisper's anchor is wrong: slow lines with long rests, chopped vocals, quiet asides.
 ovf = P / 'align_overrides.json'
@@ -75,7 +75,8 @@ stanzas += [{'lines': [L], 'window': OV[L['li']]} for L in lines if L['li'] in O
 bundle = torchaudio.pipelines.MMS_FA
 model = bundle.get_model(with_star=False).eval()
 tokenizer, aligner = bundle.get_tokenizer(), bundle.get_aligner()
-wav, sr = torchaudio.load(str(VOC))
+wav, sr = sf.read(str(VOC), dtype='float32', always_2d=True)
+wav = torch.from_numpy(wav.T)
 SR = bundle.sample_rate
 wav = torchaudio.functional.resample(wav.mean(0, keepdim=True), sr, SR)
 v = wav[0].numpy()
