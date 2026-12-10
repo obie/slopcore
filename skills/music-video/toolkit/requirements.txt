@@ -4,7 +4,7 @@
 # light, used by most tools
 numpy==2.4.6           # align, beatgrid, clips, imgedit, matte
 scipy==1.17.1          # beatgrid, clips
-soundfile==0.14.0      # clips
+soundfile==0.14.0      # align, clips
 pillow==12.3.0         # cover, imgedit, matte
 requests==2.34.2       # hfapi, imgedit (inpaint)
 playwright==1.63.0     # engine/render.py; then run `playwright install chromium`
@@ -14,7 +14,7 @@ librosa==0.11.0        # beatgrid
 
 # heavy
 torch==2.14.1          # align, matte
-torchaudio==2.5.1      # align (MMS_FA forced alignment)
+torchaudio==2.11.1     # align (MMS_FA forced alignment)
 transformers==5.18.0   # matte (BiRefNet, loaded with trust_remote_code)
 mlx-whisper==0.4.3     # transcribe, and the lips sync check in clips
 
